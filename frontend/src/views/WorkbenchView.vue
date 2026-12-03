@@ -9,6 +9,15 @@
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
+        <button
+          v-if="meta.key === 'biodiversity_index'"
+          class="btn primary"
+          data-testid="open-joint-review"
+          type="button"
+          @click="goJointReview"
+        >
+          多站合审
+        </button>
         <button class="btn" data-testid="export" type="button" @click="exportRows">
           导出{{ meta.name }}清单
         </button>
@@ -105,6 +114,23 @@
           <td>{{ row.status }}</td>
           <td class="cross-links-cell"><span class="cross-link-tag" v-for="(link, lk) in extractCrossLinks(row)" :key="String(lk)">{{ link }}</span></td>
           <td class="row-actions">
+            <RouterLink
+              v-if="meta.key === 'assessment_report'"
+              class="link"
+              :to="`/assessment_report/${row.id}`"
+              :data-testid="`report-detail-${row.id}`"
+            >
+              详情页
+            </RouterLink>
+            <button
+              v-if="meta.key === 'biodiversity_index'"
+              class="link"
+              type="button"
+              :data-testid="`edit-${row.id}`"
+              @click="openEdit(row)"
+            >
+              更正
+            </button>
             <button
               v-for="action in meta.actions"
               :key="action"
@@ -126,7 +152,8 @@
     </table></div>
     <div v-if="showCreate" class="modal-backdrop" data-testid="create-modal">
       <form class="modal" @submit.prevent="submitCreate">
-        <h3>登记{{ meta.entity }}</h3>
+        <h3>{{ editingId != null ? `更正${meta.entity}` : `登记${meta.entity}` }}</h3>
+        <p v-if="editingId != null" class="edit-hint">更正将按整条评估生成新版本并保留修订历史；指数与物种结论同版本，不拼合新旧结果。</p>
         <label v-for="field in meta.fields" :key="field" class="create-field">
           <span>{{ field }}</span>
           <input v-model="createValues[field]" :data-testid="`create-${field}`" :required="meta.fields.slice(0, 3).includes(field)" />
@@ -134,7 +161,7 @@
         <div class="page-actions">
           <button class="btn" type="button" @click="showCreate = false">取消</button>
           <button class="btn primary" data-testid="submit-create" type="submit" :disabled="creating">
-            {{ creating ? '提交中…' : '确认登记' }}
+            {{ creating ? '提交中…' : (editingId != null ? '保存更正' : '确认登记') }}
           </button>
         </div>
       </form>
@@ -148,9 +175,11 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { useWorkbench } from '@/composables/useWorkbench'
 
 const props = defineProps<{ moduleKey: string }>()
+const router = useRouter()
 
 const {
   meta,
@@ -162,6 +191,7 @@ const {
   showCreate,
   creating,
   createValues,
+  editingId,
   stationMapData,
   redTideData,
   redTideRisk,
@@ -172,12 +202,28 @@ const {
   resetFilters,
   exportRows,
   openCreate,
+  openEdit,
   submitCreate,
   runAction,
+  reload,
 } = useWorkbench(props.moduleKey)
+
+function goJointReview() {
+  router.push('/joint-review')
+}
 </script>
 
 <style scoped>
+.edit-hint {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: #fff7e6;
+  border: 1px solid #f0c36d;
+  border-radius: 6px;
+  color: #8a5a00;
+  font-size: 12px;
+  line-height: 1.6;
+}
 .dashboard-panel,
 .redtide-panel,
 .station-map-panel {

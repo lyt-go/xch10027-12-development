@@ -48,6 +48,26 @@ class BaseModuleService:
         with store.edit(self.MODULE):
             return self._create_entry(values)
 
+    def update_entry(self, entry_id: int, values: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+        """更正已有记录：只接受 LIST_FIELDS 中的字段，状态机字段不由编辑接口改写。"""
+        with store.edit(self.MODULE):
+            return self._update_entry(entry_id, values)
+
+    def _update_entry(self, entry_id: int, values: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+        entry = store.find(self.MODULE, entry_id)
+        if entry is None:
+            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
+        changed = []
+        for field in self.LIST_FIELDS:
+            if field in values:
+                new_value = values.get(field)
+                old_value = entry.get(field, "")
+                if str(new_value if new_value is not None else "") != str(old_value if old_value is not None else ""):
+                    changed.append(field)
+                entry[field] = new_value
+        self._on_update(entry, changed, values)
+        return entry, f"{self.ENTITY}已更正" if changed else "内容无变化"
+
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         missing = [
             field for field in self.REQUIRED_FIELDS
@@ -91,6 +111,10 @@ class BaseModuleService:
 
     def _on_status_change(self, entry_id: int, action: str, target: str) -> None:
         """子类重写以触发跨模块联动。"""
+        pass
+
+    def _on_update(self, entry: dict[str, Any], changed_fields: list[str], values: dict[str, Any]) -> None:
+        """子类重写以在更正时追加修订版本/历史。"""
         pass
 
     def cross_module_snapshot(self) -> dict[str, Any]:

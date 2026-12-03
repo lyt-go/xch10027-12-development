@@ -1,0 +1,96 @@
+{
+  "ok": true,
+  "assertions": [
+    {
+      "name": "范围表含北站 Shannon 2.1",
+      "ok": true,
+      "detail": "范围核对：青澜湾 · 2026年12月 合格站点 2 个 站点 评估记录 Shannon（本轮） 版本 完整评估 底栖物种组 评估人 评估日期 北站 #5 2.1 v1 完整 1 组 陈生态 2026-12-02 南站 #6 1.4 v1 完整 1 组 杨生态 2026-12-02 已排除的异期记录（不能替本轮验收）： 南站 · #7 · 2026年11月 · Shannon 3.0 —— 监测期为2026年11月，与本轮2026年12月不一致；前一月同站记录不能替代本轮验收"
+    },
+    {
+      "name": "范围表含南站初评 Shannon 1.4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "排除区显示上月南站 2026年11月 Shannon 3.0",
+      "ok": true,
+      "detail": "已排除的异期记录（不能替本轮验收）： 南站 · #7 · 2026年11月 · Shannon 3.0 —— 监测期为2026年11月，与本轮2026年12月不一致；前一月同站记录不能替代本轮验收"
+    },
+    {
+      "name": "单号默认 bio_m22 且报告 id 已从查询参数带入",
+      "ok": true,
+      "detail": "code=bio_m22 report=5"
+    },
+    {
+      "name": "提交后展示原申请 bio_m22 且状态已发出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "详情同时包含北站、南站范围",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "南站补报底栖记录入库（id=8，调查人杨底栖）",
+      "ok": true,
+      "detail": "南站 泥质粉砂 箱式采样器0.1m²+补采拖网 补报原漏记底栖物种组11种：缢蛏、菲律宾蛤仔、凹线蛤蜊、日本蜉、脊尾白虾、编织纹蟹、沙蚕、海仙人掌、薄壳乌蛤、镜蛤、焦河蓝蛤 63.8g/m² 杨底栖 2026-12-03 [bio_m22-南站底栖补报] bio_m22 合审期间补报南站原来漏记的一组底栖物种，由杨底栖补报并鉴定 待调查 plankton: 1 sediment: 1 habitat: 0 开始调查 提交报告 鉴定分析"
+    },
+    {
+      "name": "补报后南站材料显示版本不一致，北站一致",
+      "ok": true,
+      "detail": "一致"
+    },
+    {
+      "name": "北站取得可继续审回执 HZ-bio_m22-北站-01（站点初审）",
+      "ok": true,
+      "detail": "HZ-bio_m22-北站-01 北站 站点初审 仅北站 2.1 v1 可继续审 魏审核 2026-12-03T08:23:22"
+    },
+    {
+      "name": "更正弹窗预填南站当前 Shannon=1.4",
+      "ok": true,
+      "detail": "prefill=1.4"
+    },
+    {
+      "name": "工作台南站行已显示更正后 Shannon 2.4",
+      "ok": true,
+      "detail": "南站 2.4 0.63 43种 0.61 杨生态 2026-12-03 [bio_m22-南站本轮更正v2] 漏记底栖物种组补报后按完整调查结果整条重新评估，不拼合新旧版本 2026年12月 已评估 plankton: 1 benthos: 2 sediment: 1 assessment: 0 更正 提交评估 复核通过 申请重算"
+    },
+    {
+      "name": "报告详情来源栏初始两行（北站2.1、南站旧快照1.4）",
+      "ok": true,
+      "detail": "rows=2 north=2.1 south=1.4"
+    },
+    {
+      "name": "继续提交后来源栏仍为两行且指数为 北站2.1 / 南站2.4（无两份北站）",
+      "ok": true,
+      "detail": "rows=2 north=2.1 south=2.4"
+    },
+    {
+      "name": "报告页可见南站整单回执（HZ-bio_m22-南站-01 可继续审）与北站原回执",
+      "ok": true,
+      "detail": "south=南站回执 HZ-bio_m22-南站-01 合审单整体受理 · 北站、南站 本轮 Shannon 2.4（v2） 可继续审 | north=北站回执 HZ-bio_m22-北站-01 站点初审 · 仅北站 本轮 Shannon 2.1（v1） 可继续审"
+    },
+    {
+      "name": "来源核对通过提示无重复",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "生物多样性评估页“多站合审”入口跳转到合审工作台",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/joint-review"
+    }
+  ],
+  "console_errors": [],
+  "page_errors_filtered": [],
+  "screenshots": [
+    "/workspace/task_scripts/ui-shots/01-joint-scope.png",
+    "/workspace/task_scripts/ui-shots/02-bio-m22-submitted.png",
+    "/workspace/task_scripts/ui-shots/03-south-benthos-supplement.png",
+    "/workspace/task_scripts/ui-shots/04-north-receipt.png",
+    "/workspace/task_scripts/ui-shots/05-south-corrected-24.png",
+    "/workspace/task_scripts/ui-shots/06-report-detail-before-continue.png",
+    "/workspace/task_scripts/ui-shots/07-report-detail-after-continue.png"
+  ]
+}

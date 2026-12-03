@@ -6,6 +6,7 @@ import {
   listEntries,
   moduleMeta,
   runAction as applyAction,
+  updateEntry,
   loadStationMap,
   loadRedTidePanel,
 } from '@/api/backend-service'
@@ -21,6 +22,7 @@ export function useWorkbench(moduleKey: string) {
   const showCreate = ref(false)
   const creating = ref(false)
   const createValues = ref<Record<string, string>>({})
+  const editingId = ref<number | null>(null)
 
   // 跨模块面板数据
   const stationMapData = ref<any>(null)
@@ -83,7 +85,17 @@ export function useWorkbench(moduleKey: string) {
   }
 
   function openCreate() {
+    editingId.value = null
     createValues.value = Object.fromEntries(meta.fields.map((field) => [field, '']))
+    errorMessage.value = ''
+    showCreate.value = true
+  }
+
+  function openEdit(row: EntryRow) {
+    editingId.value = Number(row.id)
+    createValues.value = Object.fromEntries(
+      meta.fields.map((field) => [field, String(row[field] ?? '')]),
+    )
     errorMessage.value = ''
     showCreate.value = true
   }
@@ -92,12 +104,15 @@ export function useWorkbench(moduleKey: string) {
     creating.value = true
     errorMessage.value = ''
     try {
-      const result = await createEntry(meta.key, createValues.value)
+      const result = editingId.value != null
+        ? await updateEntry(meta.key, editingId.value, createValues.value)
+        : await createEntry(meta.key, createValues.value)
       if (!result.ok) throw new Error(result.message)
       showCreate.value = false
+      editingId.value = null
       await reload()
     } catch (error) {
-      errorMessage.value = error instanceof Error ? error.message : '登记失败'
+      errorMessage.value = error instanceof Error ? error.message : '提交失败'
     } finally {
       creating.value = false
     }
@@ -158,6 +173,7 @@ export function useWorkbench(moduleKey: string) {
     showCreate,
     creating,
     createValues,
+    editingId,
     stationMapData,
     redTideData,
     redTideRisk,
@@ -168,6 +184,7 @@ export function useWorkbench(moduleKey: string) {
     resetFilters,
     exportRows,
     openCreate,
+    openEdit,
     submitCreate,
     runAction,
     reload,

@@ -75,3 +75,28 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 多站合审（bio_m22 场景）
+
+生物多样性评估在逐条复核之外，新增「同一海域 + 同一监测期」多站合审：
+
+- 后端领域服务 `app/services/joint_review.py`，专用路由 `app/routers/joint_review.py`
+  （`/api/joint-review/*`，注册顺序先于通用资源路由），申请单持久化在 `joint_review` 存储行。
+- 前端入口：侧边栏「多站合审」(`/joint-review`，`JointReviewView.vue`)、
+  生物多样性评估页「多站合审」按钮、评价报告列表行内「详情页」(`/assessment_report/:id`，`ReportDetailView.vue`)。
+- 业务规则：
+  - 合审范围由服务端按 `station_register.所属海域` + 评估记录 `监测周期/评估日期` 推导，
+    表单不提供站点勾选，原请求整单一次提交；异期同站记录进入 `excluded`，不能替代本轮验收。
+  - 提交时对每份完整评估做整份快照（指数、Simpson、丰富度、底栖物种指纹、版本同体）；
+    工作台更正生成新版本（`biodiversity_index` 的 `评估版本`/`修订历史`，通用 `PUT /api/{module}/{id}` 更正接口），
+    续提时按整条新版本替换快照并保留版本链，不拼合新旧物种与指数；材料与工作台不一致时拦截分站受理。
+  - 原申请单号唯一（如 `bio_m22`，合审提交单号 `HSD-bio_m22`）；报告详情页「继续提交原合审申请」复用原单，
+    报告来源按 `(申请单号, 站点)` 去重，来源栏每站一行，重提不会出现两份北站。
+  - 已确认且材料一致的站点可先签发「可继续审」的分站初审回执（只覆盖该站）；
+    更正续提后按合审提交单整体受理初审，为缺回执站点签发整单回执，原分站回执保留。
+- 场景执行与验收脚本在 `task_scripts/`：
+  - `run_bio_m22_scenario.py`：API 全流程驱动（`BIO_M22_STAGE=setup` 只造底账），29 项断言；
+  - `ui_replay.cjs`：Playwright 真实页面全流程回放（16/16，截图 `ui-shots/`）；
+  - `verify_final_state.py`：终态只读核验（17/17），产出 `bio_m22_result.json` 与 `bio_m22_verification.md`。
+  - 本机为 arm64 且无 root，`fetch_chromium_libs.py` 把 Debian arm64 运行库解压到 `/tmp/ui-smoke/libs-arm64`，
+    由 `chrome-headless-wrapper.sh` 经 `LD_LIBRARY_PATH` 供 Playwright 自带 Chromium 使用。

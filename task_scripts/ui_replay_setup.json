@@ -1,0 +1,12 @@
+{
+  "report_id": 5,
+  "north_station_id": 9,
+  "south_station_id": 10,
+  "north_bio_id": 5,
+  "south_current_bio_id": 6,
+  "south_prev_bio_id": 7,
+  "sea_area": "青澜湾",
+  "period_current": "2026年12月",
+  "period_previous": "2026年11月",
+  "code": "bio_m22"
+}

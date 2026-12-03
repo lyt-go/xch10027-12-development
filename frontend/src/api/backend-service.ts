@@ -46,6 +46,87 @@ export async function runAction(
   return await response.json()
 }
 
+/** 更正已有记录（生物多样性指数更正会在后端生成新版本与修订历史） */
+export async function updateEntry(
+  key: string,
+  id: number,
+  values: Record<string, string>,
+): Promise<ActionResult> {
+  const response = await request(`/api/${key}/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+// ── 多站合审 ────────────────────────────────────────────────
+
+export async function loadJointOptions(): Promise<any> {
+  const response = await request('/api/joint-review/options')
+  if (!response.ok) throw new Error('合审选项读取失败')
+  return await response.json()
+}
+
+export async function previewJointScope(seaArea: string, period: string): Promise<any> {
+  const query = new URLSearchParams({ sea_area: seaArea, period })
+  const response = await request(`/api/joint-review/scope?${query}`)
+  const result = await response.json()
+  if (!response.ok || result.ok === false) throw new Error(result.detail || result.message || '合审范围核对失败')
+  return result
+}
+
+export async function createJointApplication(payload: Record<string, unknown>): Promise<any> {
+  const response = await request('/api/joint-review/applications', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  return await response.json()
+}
+
+export async function listJointApplications(reportId?: number): Promise<any> {
+  const query = reportId ? `?report_id=${reportId}` : ''
+  const response = await request(`/api/joint-review/applications${query}`)
+  if (!response.ok) throw new Error('合审申请列表读取失败')
+  return await response.json()
+}
+
+export async function getJointApplication(code: string): Promise<any> {
+  const response = await request(`/api/joint-review/applications/${encodeURIComponent(code)}`)
+  if (!response.ok) throw new Error('合审申请详情读取失败')
+  return await response.json()
+}
+
+export async function acceptJointStation(
+  code: string,
+  station: string,
+  actor?: string,
+  note?: string,
+): Promise<any> {
+  const response = await request(`/api/joint-review/applications/${encodeURIComponent(code)}/accept`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'station', station, actor, note }),
+  })
+  return await response.json()
+}
+
+export async function continueJointApplication(
+  code: string,
+  actor?: string,
+  note?: string,
+): Promise<any> {
+  const response = await request(`/api/joint-review/applications/${encodeURIComponent(code)}/continue`, {
+    method: 'POST',
+    body: JSON.stringify({ actor, note }),
+  })
+  return await response.json()
+}
+
+export async function getReportJointDetail(reportId: number | string): Promise<any> {
+  const response = await request(`/api/joint-review/reports/${reportId}/detail`)
+  if (!response.ok) throw new Error('报告合审详情读取失败')
+  return await response.json()
+}
+
 export async function downloadEntries(
   key: string,
   filters: Record<string, string> = {},
